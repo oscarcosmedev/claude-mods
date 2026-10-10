@@ -1,0 +1,14 @@
+{
+  "name": "claude-mods",
+  "description": "Mods personales para Claude Code.",
+  "owner": {
+    "name": "Oscar Cosme"
+  },
+  "plugins": [
+    {
+      "name": "token-meter",
+      "source": "./mods/token-meter",
+      "description": "Tokens de contexto y costo API en la barra de estado, y un toast con los tokens de cada respuesta."
+    }
+  ]
+}

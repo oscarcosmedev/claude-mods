@@ -1,0 +1,4 @@
+.DS_Store
+# Tipos que el motor genera al cargar cada mod
+mods/*/.claude-plugin/types/
+node_modules/
