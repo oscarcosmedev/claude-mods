@@ -1,10 +1,12 @@
 import { atom, read, update } from 'claude-code'
 import type { Register, Timer } from 'claude-code'
 
+
 import {
-  COLORS, EMPTY, TTL_MS, addRequest, cell, formatClock, formatTokens, groupTurns, hitPercent,
-  levelOf, remainingMs, segmentCells, suggestion, timeBar, toRequest,
+  COLORS, EMPTY, ICONS, TTL_MS, addRequest, cell, formatClock, formatTokens, groupTurns, hitPercent, legendText,
+  levelChangeToast, levelOf, remainingMs, segmentCells, statusText, suggestion, timeBar, toRequest,
 } from './cache'
+import type { Level } from './cache'
 
 const PANE = 'cache'
 const BAR_WIDTH = 30
@@ -14,6 +16,10 @@ const now = atom({ plugin: 'cache-meter', key: 'now' } as const, 0)
 
 export const register: Register = on => {
   let ticker: Timer | undefined
+  // Espejo de lastCacheAt para el reloj, que no dibuja y no lee átomos.
+  let cacheAt: number | null = null
+  let prevLevel: Level | null = null
+  let shownStatus: string | undefined
 
   on('session.start', async ($, e, next) => {
     await $.command.register({
@@ -22,10 +28,22 @@ export const register: Register = on => {
     })
     await update($, requests, () => [])
     await update($, lastCacheAt, () => null)
+    cacheAt = null
     ticker?.cancel()
     ticker = $.clock.every(1000, async () => {
       const t = await $.clock.now()
       await update($, now, () => t)
+
+      const remaining = remainingMs(cacheAt, t)
+      const level = cacheAt === null ? null : levelOf(remaining)
+      const status = level === null ? undefined : statusText(level, remaining)
+      if (status !== shownStatus) {
+        shownStatus = status
+        $.ui.status(status)
+      }
+      const toast = levelChangeToast(prevLevel, level)
+      if (toast) $.ui.toast(toast)
+      prevLevel = level
     })
 
     return next(e)
@@ -46,6 +64,7 @@ export const register: Register = on => {
       await update($, requests, list => addRequest(list, request))
       if (request.read + request.write > 0) {
         const t = await $.clock.now()
+        cacheAt = t
         await update($, lastCacheAt, () => t)
         await update($, now, () => t)
       }
@@ -56,6 +75,7 @@ export const register: Register = on => {
 
   // Tras compactar, el prefijo cambia: la caché queda fría hasta la próxima solicitud.
   on('session.compact', async ($, e, next) => {
+    cacheAt = null
     await update($, lastCacheAt, () => null)
 
     return next(e)
@@ -75,7 +95,7 @@ export const register: Register = on => {
     return (
       <Box>
         <Text color={COLORS[level]}>
-          {'⏱ caché '}{bar.filled}<Text dimColor>{bar.empty}</Text>{` ${formatClock(remaining)} `}
+          {`${ICONS[level]} caché `}{bar.filled}<Text dimColor>{bar.empty}</Text>{` ${formatClock(remaining)} `}
         </Text>
         <Text dimColor>{suggestion(level, prompt.read + prompt.write + prompt.fresh)}</Text>
       </Box>
@@ -95,13 +115,13 @@ export const register: Register = on => {
 
     return (
       <Box flexDirection="column">
-        <Text bold>Tiempo restante</Text>
+        <Text bold>{`${ICONS[level]} Tiempo restante`}</Text>
         <Text color={COLORS[level]}>
           {time.filled}<Text dimColor>{time.empty}</Text>{` ${formatClock(remaining)}`}
         </Text>
         <Text dimColor>{suggestion(level, last ? last.read + last.write + last.fresh : 0)}</Text>
         <Text> </Text>
-        <Text bold>Última solicitud</Text>
+        <Text bold>📊 Última solicitud</Text>
         {last ? (
           <Box flexDirection="column">
             <Text>
@@ -110,14 +130,13 @@ export const register: Register = on => {
               <Text color="cyan">{'█'.repeat(cells.fresh)}</Text>
               {` ${hitPercent(last)}% leído`}
             </Text>
-            <Text dimColor>
-              {`leído ${formatTokens(last.read)} · escrito ${formatTokens(last.write)} · nuevo ${formatTokens(last.fresh)}`}
-            </Text>
+            <Text dimColor>{legendText(last)}</Text>
           </Box>
         ) : (
           <Text dimColor>Sin solicitudes todavía.</Text>
         )}
         <Text> </Text>
+        <Text bold>🗂️ Por turno</Text>
         <Text bold>{cell('Turno', 6) + cell('Sol.', 5) + cell('Leído', 9) + cell('Escrito', 9) + cell('Nuevo', 9) + cell('Hit', 6)}</Text>
         {turns.map((t, i) => (
           <Text color={t.hitPercent >= 80 ? 'green' : t.hitPercent >= 40 ? 'yellow' : 'red'}>

@@ -17,6 +17,7 @@ const PANE = {
 test('el panel muestra la última solicitud y el turno, en toda superficie', async ($, on) => {
   on('command.register', () => ({ value: { command: 'cache' } }))
   on('clock.every', () => ({ value: undefined }))
+  on('ui.status', () => ({ value: undefined }))
   on('clock.now', () => ({ value: 1000 }))
   on('session.start', (_, e) => ({ cwd: e.cwd }))
   on('turn.step', async function* () {
@@ -32,7 +33,7 @@ test('el panel muestra la última solicitud y el turno, en toda superficie', asy
   for (const surface of ['terminal', 'desktop'] as const) {
     const ui = await $.ui.mount({ ...PANE, surface })
     expect((await ui.find({ type: 'Text', text: /90% leído/ }))?.text).toContain('90% leído')
-    expect(await ui.find({ type: 'Text', text: /leído 900 · escrito 0 · nuevo 100/ })).toBeTruthy()
+    expect(await ui.find({ type: 'Text', text: /🟩 900 leído · 🟨 0 escrito · 🟦 100 nuevo/ })).toBeTruthy()
     await ui.unmount()
   }
 })

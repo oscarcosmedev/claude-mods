@@ -1,7 +1,7 @@
 import { test, expect } from 'claude-code/testing'
 import {
-  TTL_MS, addRequest, cell, formatClock, groupTurns, hitPercent, levelOf, remainingMs,
-  segmentCells, suggestion, timeBar, toRequest,
+  ICONS, TTL_MS, addRequest, cell, formatClock, groupTurns, hitPercent, legendText, levelChangeToast, levelOf, remainingMs,
+  segmentCells, statusText, suggestion, timeBar, toRequest,
 } from './cache'
 
 test('toRequest separa leído, escrito y nuevo', () => {
@@ -64,4 +64,24 @@ test('addRequest acota el historial', () => {
 test('cell usa espacios de no separación', () => {
   expect(cell('ab', 5)).toBe('   ab')
   expect(cell('ab', 5, 'left')).toBe('ab   ')
+})
+
+test('statusText usa el icono del nivel', () => {
+  expect(statusText('ok', 192_000)).toBe('⚡ caché 03:12')
+  expect(statusText('cold', 0)).toBe(`${ICONS.cold} caché 00:00`)
+})
+
+test('legendText', () => {
+  expect(legendText({ read: 12300, write: 0, fresh: 100 })).toBe('🟩 12.3k leído · 🟨 0 escrito · 🟦 100 nuevo')
+})
+
+test('levelChangeToast avisa sólo en transiciones a rojo o frío', () => {
+  expect(levelChangeToast('low', 'critical')).toContain('/compact')
+  expect(levelChangeToast('critical', 'cold')).toContain('caducada')
+  expect(levelChangeToast('ok', 'cold')).toContain('caducada')
+  expect(levelChangeToast('critical', 'critical')).toBeUndefined()
+  expect(levelChangeToast('cold', 'cold')).toBeUndefined()
+  expect(levelChangeToast(null, 'cold')).toBeUndefined()
+  expect(levelChangeToast('cold', 'ok')).toBeUndefined()
+  expect(levelChangeToast('ok', null)).toBeUndefined()
 })

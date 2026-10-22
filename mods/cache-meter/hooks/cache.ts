@@ -14,6 +14,7 @@ export type Usage = {
 export type TurnRow = CacheRequest & { requests: number; hitPercent: number }
 
 export const COLORS = { ok: 'green', low: 'yellow', critical: 'red', cold: 'red' } as const
+export const ICONS = { ok: '⚡', low: '⏳', critical: '🔥', cold: '🧊' } as const
 
 // 12300 → "12.3k"
 export const formatTokens = (n: number): string => {
@@ -59,6 +60,22 @@ export const suggestion = (level: Level, promptTokens: number): string => {
   if (level === 'ok') return 'Caché viva: continúa.'
   if (level === 'cold') return isBig ? 'Caché fría y contexto grande: usa /compact o /clear.' : 'Caché fría: la próxima solicitud la reescribe.'
   return isBig ? 'Por caducar: sigue ya o usa /compact.' : 'Por caducar: sigue ya para mantenerla.'
+}
+
+// Texto de la barra de estado: "⚡ caché 03:12"
+export const statusText = (level: Level, remaining: number): string =>
+  `${ICONS[level]} caché ${formatClock(remaining)}`
+
+// Leyenda de la barra segmentada; los cuadrados repiten los colores de las celdas.
+export const legendText = (r: Pick<CacheRequest, 'read' | 'write' | 'fresh'>): string =>
+  `🟩 ${formatTokens(r.read)} leído · 🟨 ${formatTokens(r.write)} escrito · 🟦 ${formatTokens(r.fresh)} nuevo`
+
+// Un aviso por transición a rojo o a frío; nada si la caché ya estaba en ese nivel o no había caché.
+export const levelChangeToast = (prev: Level | null, next: Level | null): string | undefined => {
+  if (prev === null || next === null || prev === next) return undefined
+  if (next === 'critical') return `${ICONS.critical} Caché por caducar: sigue ya o usa /compact.`
+  if (next === 'cold') return `${ICONS.cold} Caché caducada: la próxima solicitud la reescribe.`
+  return undefined
 }
 
 // Celdas rellenas de una barra de `width` celdas para `fraction` (0..1).

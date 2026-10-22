@@ -1,6 +1,6 @@
 {
   "name": "cache-meter",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Indicador de caché de prompts sobre el prompt: cuenta regresiva hasta que caduca, uso por solicitud y turno, y panel /cache.",
   "author": {
     "name": "Oscar Cosme"

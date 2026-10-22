@@ -7,7 +7,7 @@ Colección de mods para Claude Code.
 | Mod | Qué hace |
 | --- | --- |
 | [`token-meter`](mods/token-meter) | Barra de estado con tokens de contexto (🧠), % de uso y costo API (💰); toast al terminar cada respuesta con sus tokens y costo. |
-| [`cache-meter`](mods/cache-meter) | Indicador de caché de prompts sobre el prompt (cuenta regresiva de 5 min, verde/amarillo/rojo) con sugerencia de continuar, `/compact` o `/clear`; `/cache` abre un panel con barra de tiempo, barra leído/escrito/nuevo de la última solicitud y tabla por turno. |
+| [`cache-meter`](mods/cache-meter) | Indicador de caché de prompts sobre el prompt (⚡ cuenta regresiva de 5 min, verde/amarillo/rojo; también en la barra de estado y con aviso al enfriarse) con sugerencia de continuar, `/compact` o `/clear`; `/cache` abre un panel con barra de tiempo, barra leído/escrito/nuevo de la última solicitud y tabla por turno. |
 
 ## Instalación
 
