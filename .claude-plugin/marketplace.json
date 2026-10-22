@@ -9,6 +9,11 @@
       "name": "token-meter",
       "source": "./mods/token-meter",
       "description": "Tokens de contexto y costo API en la barra de estado, y un toast con los tokens de cada respuesta."
+    },
+    {
+      "name": "cache-meter",
+      "source": "./mods/cache-meter",
+      "description": "Indicador de caché de prompts sobre el prompt: cuenta regresiva hasta que caduca, sugerencia (continuar, /compact o /clear) y panel /cache con barras y tabla por turno."
     }
   ]
 }
