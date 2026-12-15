@@ -21,6 +21,20 @@ export const progressBar = (percent: number): string => {
 // 🟢 hasta 50%, 🟡 hasta 80%, 🔴 después
 const levelIcon = (percent: number): string => (percent < 50 ? '🟢' : percent < 80 ? '🟡' : '🔴')
 
+const MODEL_ID = /^claude-([a-z]+)-(\d+)(?:-(\d{1,2}))?(?:-\d{8})?(\[1m\])?$/i
+const capitalize = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1).toLowerCase()
+
+// "claude-opus-5-5" → "Opus 5.5", "claude-sonnet-5-5[1m]" → "Sonnet 5.5 (1M)", "opus" → "Opus"
+export const modelName = (id: string): string => {
+  const match = MODEL_ID.exec(id)
+  if (match) {
+    const [, family = '', major = '', minor, longContext] = match
+    const version = minor === undefined ? major : `${major}.${minor}`
+    return `${capitalize(family)} ${version}${longContext ? ' (1M)' : ''}`
+  }
+  return /^[a-z]+$/i.test(id) ? capitalize(id) : id
+}
+
 type Usage = {
   input_tokens: number
   output_tokens: number
@@ -33,9 +47,11 @@ export const statusText = (
   window: number,
   percent?: number,
   usd?: number,
+  model?: string,
 ): string | undefined => {
   if (tokens === undefined) return undefined
-  const parts = [`🧠 ${formatTokens(tokens)} / ${formatTokens(window)} tokens`]
+  const parts = model === undefined ? [] : [`🤖 ${model}`]
+  parts.push(`🧠 ${formatTokens(tokens)} / ${formatTokens(window)} tokens`)
   if (percent !== undefined) parts.push(`${levelIcon(percent)} ${progressBar(percent)} ${percent}%`)
   if (usd !== undefined) parts.push(`💰 ${formatUsd(usd)}`)
   return parts.join(' · ')
@@ -56,9 +72,10 @@ export const register: Register = on => {
     return next(e)
   }).catch(($, e, next) => next(e))
 
-  on('session.measure', ($, e, next) => {
+  on('session.measure', async ($, e, next) => {
     const { tokens, window, percent } = e.context
-    $.ui.status(statusText(tokens, window, percent, e.cost?.usd))
+    const model = modelName(await $.session.model())
+    $.ui.status(statusText(tokens, window, percent, e.cost?.usd, model))
     return next(e)
   }).catch(($, e, next) => next(e))
 

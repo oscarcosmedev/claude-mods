@@ -1,7 +1,7 @@
 {
   "name": "token-meter",
-  "version": "0.1.0",
-  "description": "Shows context tokens in the status line and a toast with each response's tokens.",
+  "version": "0.2.0",
+  "description": "Shows the active model and context tokens in the status line and a toast with each response's tokens.",
   "author": {
     "name": "Oscar Cosme"
   }

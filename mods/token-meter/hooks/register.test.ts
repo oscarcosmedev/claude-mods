@@ -1,5 +1,5 @@
 import { test, expect } from 'claude-code/testing'
-import { formatTokens, formatUsd, progressBar, statusText, toastText } from './register'
+import { formatTokens, formatUsd, modelName, progressBar, statusText, toastText } from './register'
 
 const usage = { input_tokens: 100, output_tokens: 850, cache_creation_input_tokens: 200, cache_read_input_tokens: 12000 }
 
@@ -29,6 +29,22 @@ test('statusText', () => {
   expect(statusText(42100, 200000)).toBe('🧠 42.1k / 200k tokens')
   expect(statusText(170000, 200000, 85)).toContain('🔴')
   expect(statusText(120000, 200000, 60)).toContain('🟡')
+})
+
+test('modelName', () => {
+  expect(modelName('claude-opus-5-5')).toBe('Opus 5.5')
+  expect(modelName('claude-haiku-5-5-20261001')).toBe('Haiku 5.5')
+  expect(modelName('claude-sonnet-5-5[1m]')).toBe('Sonnet 5.5 (1M)')
+  expect(modelName('claude-fable-5')).toBe('Fable 5')
+  expect(modelName('opus')).toBe('Opus')
+  expect(modelName('claude-3-5-sonnet-20241022')).toBe('claude-3-5-sonnet-20241022')
+})
+
+test('statusText with model', () => {
+  expect(statusText(42100, 200000, 21, 0.4567, 'Opus 5.5')).toBe(
+    '🤖 Opus 5.5 · 🧠 42.1k / 200k tokens · 🟢 ▰▰▱▱▱▱▱▱▱▱ 21% · 💰 $0.457',
+  )
+  expect(statusText(undefined, 200000, 21, 0.4567, 'Opus 5.5')).toBeUndefined()
 })
 
 test('toastText', () => {
