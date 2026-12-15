@@ -2,3 +2,6 @@
 # Tipos que el motor genera al cargar cada mod
 mods/*/.claude-plugin/types/
 node_modules/
+
+# .claude folder is ignored by default by GitHub, but we'll ignore it here to be safe
+.claude/
